@@ -1,0 +1,1749 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>مقياس ييل - براون للوسواس القهري (Y-BOCS) | A-M-R -ELGAMAL</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Arabic Fonts: Cairo & Tajawal -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Tajawal:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Tajawal', 'Cairo', 'system-ui', '-apple-system', 'sans-serif'],
+                    },
+                    colors: {
+                        clinical: {
+                            50: '#F0FDFA',
+                            100: '#CCFBF1',
+                            200: '#99F6E4',
+                            500: '#14B8A6',
+                            600: '#0D9488',
+                            700: '#0F766E',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Base Calm Clinical Styling */
+        body {
+            font-family: 'Tajawal', 'Cairo', system-ui, -apple-system, sans-serif;
+            background-color: #F8FAFC;
+            color: #0F172A;
+            -webkit-font-smoothing: antialiased;
+            overflow-x: hidden;
+        }
+
+        /* Subtle Motion Graphics & Transitions */
+        .step-enter {
+            animation: stepFadeSlide 0.34s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+        @keyframes stepFadeSlide {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .q-enter {
+            animation: qSlide 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+        @keyframes qSlide {
+            from { opacity: 0; transform: translateX(-10px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        /* Gentle SVG Conceptual Animations */
+        .svg-float {
+            animation: svgFloat 4.2s ease-in-out infinite;
+        }
+        @keyframes svgFloat {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-5px); }
+        }
+
+        .svg-float-slow {
+            animation: svgFloat 6s ease-in-out infinite;
+        }
+
+        .svg-spin-slow {
+            transform-origin: center;
+            animation: svgSpin 18s linear infinite;
+        }
+        .svg-spin-reverse {
+            transform-origin: center;
+            animation: svgSpinRev 14s linear infinite;
+        }
+        @keyframes svgSpin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+        @keyframes svgSpinRev {
+            from { transform: rotate(360deg); }
+            to { transform: rotate(0deg); }
+        }
+
+        .svg-pulse {
+            animation: svgPulse 2.4s ease-in-out infinite;
+        }
+        .svg-pulse-fast {
+            animation: svgPulse 1.1s ease-in-out infinite;
+        }
+        @keyframes svgPulse {
+            0%, 100% { opacity: 0.55; transform: scale(1); }
+            50% { opacity: 1; transform: scale(1.06); }
+        }
+
+        .svg-dash {
+            stroke-dasharray: 6 6;
+            animation: svgDashMove 2.5s linear infinite;
+        }
+        @keyframes svgDashMove {
+            to { stroke-dashoffset: -24; }
+        }
+
+        /* Interactive Option Cards */
+        .option-card {
+            transition: border-color 0.18s ease, background-color 0.18s ease, box-shadow 0.18s ease, transform 0.14s ease;
+        }
+        .option-card:active {
+            transform: scale(0.992);
+        }
+
+        /* Animated Score Gauge */
+        .score-ring-arc {
+            transition: stroke-dashoffset 1s cubic-bezier(0.22, 1, 0.36, 1), stroke 0.4s ease;
+        }
+
+        /* Toast Pop */
+        .toast-pop {
+            animation: toastPop 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+        @keyframes toastPop {
+            from { opacity: 0; transform: translateY(14px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* =========================================
+           DEDICATED PROFESSIONAL A4 PRINT LAYOUT
+           ========================================= */
+        #print-report {
+            display: none;
+        }
+
+        @media print {
+            @page {
+                size: A4 portrait;
+                margin: 11mm 11mm 12mm 11mm;
+            }
+
+            html, body {
+                background: #FFFFFF !important;
+                color: #0F172A !important;
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+                font-size: 11px !important;
+                line-height: 1.45 !important;
+            }
+
+            .no-print, #app-shell, #saved-drawer-backdrop, #toast-container {
+                display: none !important;
+            }
+
+            #print-report {
+                display: block !important;
+                width: 100% !important;
+            }
+
+            .print-avoid-break {
+                break-inside: avoid !important;
+                page-break-inside: avoid !important;
+            }
+
+            table {
+                border-collapse: collapse !important;
+                width: 100% !important;
+            }
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- ==========================================
+         MAIN APP SHELL (Hidden on Print)
+         ========================================== -->
+    <div id="app-shell" class="flex-1 flex flex-col no-print">
+
+        <!-- Sticky Minimalist Header -->
+        <header class="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-slate-200/80">
+            <div class="max-w-[760px] mx-auto px-4 h-14 flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2.5 min-w-0">
+                    <div class="w-8 h-8 rounded-xl bg-clinical-700 text-white flex items-center justify-center shrink-0 shadow-sm">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"/>
+                        </svg>
+                    </div>
+                    <div class="truncate">
+                        <h1 class="text-xs sm:text-sm font-extrabold text-slate-900 leading-tight truncate">مقياس ييل - براون للوسواس القهري (Y-BOCS)</h1>
+                        <div class="text-[10px] font-bold text-clinical-700 tracking-wide">تصميم: <span dir="ltr">A-M-R -ELGAMAL</span></div>
+                    </div>
+                </div>
+
+                <!-- Saved Cases Button -->
+                <button type="button" onclick="openSavedDrawer()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold text-slate-700 hover:text-slate-900 bg-slate-100/80 hover:bg-slate-200/70 border border-slate-200/80 transition-colors shrink-0">
+                    <svg class="w-4 h-4 text-clinical-700" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M5 8h14M5 8a2 2 0 110-4h14a2 2 0 110 4M5 8v10a2 2 0 002 2h10a2 2 0 002-2V8m-9 4h4"/>
+                    </svg>
+                    <span class="hidden sm:inline">الحالات المحفوظة</span>
+                    <span id="saved-count-badge" class="bg-clinical-700 text-white text-[10px] font-extrabold px-1.5 py-0.5 rounded-full leading-none">0</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- Clean 3-Step Horizontal Stepper -->
+        <div class="bg-white border-b border-slate-200/70">
+            <div class="max-w-[760px] mx-auto px-4 py-3">
+                <div class="grid grid-cols-3 gap-2">
+                    <button type="button" onclick="goToStep(1)" id="stepper-1" class="flex items-center justify-center gap-2 py-2 px-2 rounded-xl text-xs sm:text-sm font-bold transition-all">
+                        <span class="step-num w-6 h-6 rounded-full flex items-center justify-center text-xs font-extrabold shrink-0">1</span>
+                        <span class="truncate">بيانات الحالة</span>
+                    </button>
+                    <button type="button" onclick="goToStep(2)" id="stepper-2" class="flex items-center justify-center gap-2 py-2 px-2 rounded-xl text-xs sm:text-sm font-bold transition-all">
+                        <span class="step-num w-6 h-6 rounded-full flex items-center justify-center text-xs font-extrabold shrink-0">2</span>
+                        <span class="truncate">بنود المقياس (١٠ بنود)</span>
+                    </button>
+                    <button type="button" onclick="goToStep(3)" id="stepper-3" class="flex items-center justify-center gap-2 py-2 px-2 rounded-xl text-xs sm:text-sm font-bold transition-all">
+                        <span class="step-num w-6 h-6 rounded-full flex items-center justify-center text-xs font-extrabold shrink-0">3</span>
+                        <span class="truncate">النتيجة والتقرير</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Single Centered Column (max-width: 760px) -->
+        <main class="flex-1 w-full max-w-[760px] mx-auto px-4 py-6 sm:py-8">
+
+            <!-- ==========================================
+                 STEP 1: بيانات الحالة
+                 ========================================== -->
+            <section id="step-1" class="step-enter">
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-5 sm:p-8">
+
+                    <!-- Bespoke Intro Conceptual SVG Illustration -->
+                    <div class="rounded-2xl bg-gradient-to-l from-teal-50/80 via-indigo-50/50 to-sky-50/80 border border-slate-200/70 p-4 mb-6 flex flex-col items-center justify-center overflow-hidden">
+                        <svg viewBox="0 0 420 148" class="w-full max-w-[380px] h-[140px]" xmlns="http://www.w3.org/2000/svg" aria-label="رسم تخيلي للوضوح الذهني وتنظيم الأفكار">
+                            <defs>
+                                <linearGradient id="introBgWave" x1="0%" y1="0%" x2="100%" y2="0%">
+                                    <stop offset="0%" stop-color="#4F46E5" stop-opacity="0.18"/>
+                                    <stop offset="50%" stop-color="#0F766E" stop-opacity="0.22"/>
+                                    <stop offset="100%" stop-color="#0284C7" stop-opacity="0.18"/>
+                                </linearGradient>
+                                <linearGradient id="mindGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                                    <stop offset="0%" stop-color="#0F766E"/>
+                                    <stop offset="100%" stop-color="#4F46E5"/>
+                                </linearGradient>
+                            </defs>
+                            <!-- Soft Ambient Circles -->
+                            <circle cx="95" cy="74" r="46" fill="#4F46E5" opacity="0.07" class="svg-pulse"/>
+                            <circle cx="325" cy="74" r="42" fill="#0F766E" opacity="0.08" class="svg-pulse"/>
+
+                            <!-- Left: Swirling Thought Spirals -->
+                            <g class="svg-float-slow">
+                                <path d="M58 76 C58 54, 92 50, 96 72 C100 92, 72 98, 68 80 C65 67, 82 63, 84 74" fill="none" stroke="#4F46E5" stroke-width="2.5" stroke-linecap="round" opacity="0.75"/>
+                                <circle cx="48" cy="52" r="5" fill="#6366F1" opacity="0.45"/>
+                                <circle cx="108" cy="48" r="4" fill="#818CF8" opacity="0.6"/>
+                                <circle cx="62" cy="108" r="3.5" fill="#4F46E5" opacity="0.4"/>
+                            </g>
+
+                            <!-- Transforming Calm Waves -->
+                            <path d="M112 74 Q145 50, 178 74 T244 74 T306 74" fill="none" stroke="url(#mindGrad)" stroke-width="2.6" stroke-linecap="round" class="svg-dash"/>
+                            <path d="M118 86 Q150 66, 182 86 T246 86 T302 86" fill="none" stroke="#0284C7" stroke-width="1.6" stroke-linecap="round" opacity="0.45"/>
+
+                            <!-- Center: Serene Human Profile Silhouette -->
+                            <g transform="translate(184, 34)" class="svg-float">
+                                <path d="M26 10 C12 10, 4 21, 4 36 C4 48, 10 56, 13 62 C15 66, 15 73, 15 78 L42 78 C42 70, 44 65, 48 59 C52 53, 55 46, 55 37 C55 21, 43 10, 26 10 Z" fill="#FFFFFF" stroke="#0F766E" stroke-width="2.4"/>
+                                <!-- Inner Calm Mind Spark -->
+                                <circle cx="29" cy="36" r="10" fill="#CCFBF1"/>
+                                <path d="M29 29 L29 43 M22 36 L36 36" stroke="#0F766E" stroke-width="2" stroke-linecap="round"/>
+                            </g>
+
+                            <!-- Right: Compass of Clarity -->
+                            <g transform="translate(328, 74)" class="svg-float-slow">
+                                <circle cx="0" cy="0" r="28" fill="#FFFFFF" stroke="#0284C7" stroke-width="2.2"/>
+                                <circle cx="0" cy="0" r="21" fill="none" stroke="#BAE6FD" stroke-width="1.5" stroke-dasharray="3 3"/>
+                                <polygon points="0,-16 5,0 0,16 -5,0" fill="#0F766E" opacity="0.9"/>
+                                <polygon points="0,-16 5,0 -5,0" fill="#0284C7"/>
+                                <circle cx="0" cy="0" r="3" fill="#FFFFFF"/>
+                            </g>
+                        </svg>
+                        <div class="text-xs font-bold text-slate-500 mt-1">تقييم إكلينيكي مقنّن لقياس شدة الأفكار الوسواسية والأفعال القهرية</div>
+                    </div>
+
+                    <!-- Exact Verbatim Instruction Info Box -->
+                    <div class="rounded-xl bg-clinical-50 border border-clinical-200/80 p-4 mb-6 flex items-start gap-3">
+                        <div class="w-7 h-7 rounded-lg bg-clinical-700 text-white flex items-center justify-center shrink-0 mt-0.5 text-xs font-extrabold">!</div>
+                        <p class="text-sm text-slate-800 font-bold leading-relaxed">
+                            رجاءً.. ضع علامة على الجملة التي توضح معدل حدوث كل بند خلال السبعة أيام الماضية بما فيها وقت هذه الجلسة.
+                        </p>
+                    </div>
+
+                    <!-- Case Input Fields -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label for="patient-name" class="block text-sm font-bold text-slate-700 mb-1.5">اسم المريض</label>
+                            <input type="text" id="patient-name" placeholder="مثال: كريم محمود علي" class="w-full px-4 py-3 rounded-xl border border-slate-200 bg-slate-50/50 focus:bg-white focus:border-clinical-700 focus:ring-4 focus:ring-clinical-500/10 outline-none transition-all text-sm font-medium text-slate-900">
+                        </div>
+
+                        <div>
+                            <label for="file-number" class="block text-sm font-bold text-slate-700 mb-1.5">رقم الملف</label>
+                            <input type="text" id="file-number" placeholder="مثال: YB-2026-104" class="w-full px-4 py-3 rounded-xl border border-slate-200 bg-slate-50/50 focus:bg-white focus:border-clinical-700 focus:ring-4 focus:ring-clinical-500/10 outline-none transition-all text-sm font-medium text-slate-900">
+                        </div>
+
+                        <div>
+                            <label for="eval-date" class="block text-sm font-bold text-slate-700 mb-1.5">التاريخ</label>
+                            <input type="date" id="eval-date" class="w-full px-4 py-3 rounded-xl border border-slate-200 bg-slate-50/50 focus:bg-white focus:border-clinical-700 focus:ring-4 focus:ring-clinical-500/10 outline-none transition-all text-sm font-medium text-slate-900">
+                        </div>
+
+                        <div>
+                            <label for="examiner-name" class="block text-sm font-bold text-slate-700 mb-1.5">اسم الفاحص / الأخصائي <span class="text-slate-400 font-normal text-xs">(اختياري)</span></label>
+                            <input type="text" id="examiner-name" placeholder="مثال: أ. عمرو الجمل" class="w-full px-4 py-3 rounded-xl border border-slate-200 bg-slate-50/50 focus:bg-white focus:border-clinical-700 focus:ring-4 focus:ring-clinical-500/10 outline-none transition-all text-sm font-medium text-slate-900">
+                        </div>
+                    </div>
+
+                    <!-- Action Buttons -->
+                    <div class="mt-7 pt-5 border-t border-slate-100 flex flex-col sm:flex-row items-center justify-between gap-3">
+                        <button type="button" onclick="fillDemoCase()" class="w-full sm:w-auto px-5 py-3 rounded-xl bg-slate-100 hover:bg-slate-200/80 text-slate-700 font-bold text-sm transition-colors inline-flex items-center justify-center gap-2">
+                            <svg class="w-4 h-4 text-clinical-700" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/>
+                            </svg>
+                            <span>تعبئة تجريبية سريعة</span>
+                        </button>
+
+                        <button type="button" onclick="goToStep(2)" class="w-full sm:w-auto px-8 py-3.5 rounded-xl bg-clinical-700 hover:bg-teal-800 text-white font-extrabold text-sm sm:text-base shadow-sm transition-all active:scale-[0.98]">
+                            ابدأ التقييم ←
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ==========================================
+                 STEP 2: بنود المقياس (١٠ بنود - بند واحد في كل شاشة)
+                 ========================================== -->
+            <section id="step-2" class="hidden step-enter space-y-4">
+
+                <!-- Top Progress Strip + Section Badge + Index Popover -->
+                <div class="relative bg-white rounded-2xl shadow-sm border border-slate-200/80 p-4">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                        <div id="section-pill" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-extrabold">
+                            <!-- Filled dynamically -->
+                        </div>
+
+                        <div class="flex items-center gap-2">
+                            <span class="text-xs font-bold text-slate-500">تمت الإجابة: <strong id="answered-count-label" class="text-clinical-700">0</strong>/10</span>
+                            <button type="button" onclick="toggleIndexPopover()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 hover:bg-slate-200/80 text-slate-700 transition-colors">
+                                <svg class="w-3.5 h-3.5 text-clinical-700" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/>
+                                </svg>
+                                <span>فهرس البنود</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Animated Progress Bar -->
+                    <div class="h-1.5 w-full bg-slate-100 rounded-full overflow-hidden">
+                        <div id="q-progress-bar" class="h-full bg-clinical-600 rounded-full transition-all duration-300" style="width: 0%;"></div>
+                    </div>
+
+                    <!-- Clean Index Popover Grid (1–10) -->
+                    <div id="items-index-popover" class="hidden absolute left-4 right-4 top-full mt-2 z-20 bg-white rounded-2xl shadow-xl border border-slate-200 p-4 step-enter">
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="text-xs font-extrabold text-slate-700">الانتقال السريع بين البنود العشرة</span>
+                            <button type="button" onclick="toggleIndexPopover(false)" class="text-xs font-bold text-slate-400 hover:text-slate-700">إغلاق ✕</button>
+                        </div>
+                        <div id="items-index-grid" class="grid grid-cols-5 gap-2">
+                            <!-- Generated dynamically -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Focused Question Card (Includes Bespoke Reactive SVG Illustration) -->
+                <div id="question-card-container">
+                    <!-- Rendered dynamically -->
+                </div>
+
+                <!-- Bottom Navigation Row -->
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-3.5 flex items-center justify-between gap-2">
+                    <button type="button" onclick="prevQuestion()" id="btn-prev-q" class="px-4 py-2.5 rounded-xl text-sm font-bold text-slate-600 hover:bg-slate-100 disabled:opacity-40 disabled:cursor-not-allowed transition-colors">
+                        السابق
+                    </button>
+
+                    <div id="current-score-pill" class="px-3.5 py-1.5 rounded-full text-xs font-extrabold bg-slate-100 text-slate-500">
+                        اختر الدرجة (0 – 4)
+                    </div>
+
+                    <button type="button" onclick="nextQuestion()" id="btn-next-q" class="px-5 py-2.5 rounded-xl text-sm font-extrabold bg-clinical-700 hover:bg-teal-800 text-white shadow-sm transition-all active:scale-[0.98]">
+                        التالي
+                    </button>
+                </div>
+
+                <!-- Unanswered Reminder Banner -->
+                <div id="unanswered-banner" class="hidden bg-amber-50 border border-amber-200 rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
+                    <div class="text-xs sm:text-sm font-bold text-amber-900" id="unanswered-banner-text"></div>
+                    <button type="button" onclick="jumpToFirstUnanswered()" class="px-3.5 py-1.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-extrabold transition-colors">
+                        الانتقال لأول بند ناقص
+                    </button>
+                </div>
+            </section>
+
+            <!-- ==========================================
+                 STEP 3: النتيجة والتقرير النهائي
+                 ========================================== -->
+            <section id="step-3" class="hidden step-enter space-y-5">
+
+                <!-- Hero Score Gauge + Severity Card -->
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-6 sm:p-7">
+                    <div class="flex flex-col sm:flex-row items-center gap-6">
+                        <!-- Animated Circular SVG Score Gauge -->
+                        <div class="relative w-36 h-36 shrink-0 flex items-center justify-center">
+                            <svg class="w-full h-full -rotate-90" viewBox="0 0 140 140">
+                                <circle cx="70" cy="70" r="58" fill="none" stroke="#F1F5F9" stroke-width="11"/>
+                                <circle id="result-ring-arc" class="score-ring-arc" cx="70" cy="70" r="58" fill="none" stroke="#0F766E" stroke-width="11" stroke-linecap="round" stroke-dasharray="364.42" stroke-dashoffset="364.42"/>
+                            </svg>
+                            <div class="absolute inset-0 flex flex-col items-center justify-center">
+                                <span id="result-total-num" class="text-3xl font-black text-slate-900 leading-none">0</span>
+                                <span class="text-xs font-bold text-slate-400 mt-1">من 40</span>
+                            </div>
+                        </div>
+
+                        <div class="flex-1 text-center sm:text-right">
+                            <div class="text-xs font-bold text-slate-400 mb-1">شدة اضطراب الوسواس القهري (Y-BOCS)</div>
+                            <div id="result-severity-badge" class="inline-block px-4 py-1.5 rounded-xl text-base font-extrabold border mb-2.5">--</div>
+                            <p id="result-official-desc" class="text-sm text-slate-600 leading-relaxed font-medium">--</p>
+                        </div>
+                    </div>
+
+                    <!-- 5-Segment Horizontal Severity Ruler (0-7, 8-15, 16-23, 24-31, 32-40) -->
+                    <div class="mt-7 pt-6 border-t border-slate-100">
+                        <div class="relative pt-7">
+                            <!-- Animated Pointer (RTL: 0 on right = 0%, 40 on left = 100%) -->
+                            <div id="ruler-pointer" class="absolute top-0 transition-all duration-700 ease-out flex flex-col items-center translate-x-1/2" style="right: 0%;">
+                                <span id="ruler-pointer-val" class="bg-slate-900 text-white text-[11px] font-extrabold px-2 py-0.5 rounded-md shadow-sm">0</span>
+                                <div class="w-0 h-0 border-l-[5px] border-l-transparent border-r-[5px] border-r-transparent border-t-[6px] border-t-slate-900"></div>
+                            </div>
+
+                            <div class="h-3 w-full rounded-full overflow-hidden flex bg-slate-100">
+                                <div class="bg-emerald-500 h-full" style="width: 19%"></div>
+                                <div class="bg-sky-500 h-full" style="width: 20%"></div>
+                                <div class="bg-amber-400 h-full" style="width: 20%"></div>
+                                <div class="bg-orange-500 h-full" style="width: 20%"></div>
+                                <div class="bg-red-500 h-full" style="width: 21%"></div>
+                            </div>
+
+                            <div class="grid grid-cols-5 text-[10px] sm:text-[11px] font-bold mt-2 text-center gap-0.5">
+                                <div class="text-emerald-700">خفيف جداً<br><span class="text-slate-400 font-semibold">0–7</span></div>
+                                <div class="text-sky-700">خفيف<br><span class="text-slate-400 font-semibold">8–15</span></div>
+                                <div class="text-amber-700">متوسط<br><span class="text-slate-400 font-semibold">16–23</span></div>
+                                <div class="text-orange-700">ملحوظ<br><span class="text-slate-400 font-semibold">24–31</span></div>
+                                <div class="text-red-700">شديد<br><span class="text-slate-400 font-semibold">32–40</span></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Subscales Comparison + Conceptual Balance SVG -->
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-6">
+                    <h3 class="text-sm font-extrabold text-slate-900 mb-4">مقارنة الأفكار الوسواسية مقابل الأفعال القهرية</h3>
+
+                    <div class="grid grid-cols-2 gap-3 mb-5">
+                        <div class="p-4 rounded-xl bg-indigo-50/70 border border-indigo-100 text-center">
+                            <div class="text-xs font-bold text-indigo-700 mb-1">مجموع الأفكار الوسواسية (١–٥)</div>
+                            <div class="text-2xl font-black text-indigo-900"><span id="obs-score-num">0</span> <span class="text-xs font-bold text-indigo-400">/ 20</span></div>
+                        </div>
+                        <div class="p-4 rounded-xl bg-sky-50/70 border border-sky-100 text-center">
+                            <div class="text-xs font-bold text-sky-700 mb-1">مجموع الأفعال القهرية (٦–١٠)</div>
+                            <div class="text-2xl font-black text-sky-900"><span id="comp-score-num">0</span> <span class="text-xs font-bold text-sky-400">/ 20</span></div>
+                        </div>
+                    </div>
+
+                    <!-- Bespoke Results Dual-Hemisphere / Balance Conceptual SVG -->
+                    <div id="results-balance-svg-container" class="rounded-xl bg-slate-50/80 border border-slate-100 p-3 flex justify-center">
+                        <!-- Rendered dynamically -->
+                    </div>
+                </div>
+
+                <!-- Action Bar -->
+                <div class="flex flex-wrap items-center gap-2.5">
+                    <button type="button" onclick="printFinalReport()" class="flex-1 sm:flex-none inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-clinical-700 hover:bg-teal-800 text-white font-extrabold text-sm shadow-sm transition-all active:scale-[0.98]">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/>
+                        </svg>
+                        <span>طباعة التقرير النهائي / حفظ PDF</span>
+                    </button>
+
+                    <button type="button" onclick="saveCurrentCase()" class="px-4 py-3 rounded-xl bg-white hover:bg-slate-50 text-slate-800 border border-slate-200 font-bold text-sm transition-colors">
+                        حفظ الحالة
+                    </button>
+
+                    <button type="button" onclick="goToStep(2)" class="px-4 py-3 rounded-xl bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 font-bold text-sm transition-colors">
+                        تعديل الإجابات
+                    </button>
+
+                    <button type="button" onclick="startNewCase()" class="px-4 py-3 rounded-xl bg-white hover:bg-rose-50 text-slate-600 hover:text-rose-700 border border-slate-200 font-bold text-sm transition-colors">
+                        تقييم جديد
+                    </button>
+                </div>
+
+                <!-- SVG Horizontal Bar Chart for All 10 Items -->
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-6">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                        <h3 class="text-base font-extrabold text-slate-900">توزيع درجات البنود العشرة (0 – 4)</h3>
+                        <div class="flex items-center gap-3 text-[11px] font-bold">
+                            <span class="flex items-center gap-1 text-indigo-700"><span class="w-2.5 h-2.5 rounded-full bg-indigo-500"></span>الأفكار الوسواسية (1–5)</span>
+                            <span class="flex items-center gap-1 text-sky-700"><span class="w-2.5 h-2.5 rounded-full bg-sky-500"></span>الأفعال القهرية (6–10)</span>
+                        </div>
+                    </div>
+                    <div id="items-svg-chart-container" class="w-full overflow-x-auto">
+                        <!-- SVG Chart rendered dynamically -->
+                    </div>
+                </div>
+
+                <!-- Official Y-BOCS Correction Table (التصحيح) -->
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-6">
+                    <h3 class="text-base font-extrabold text-slate-900 mb-1">جدول التصحيح الرسمي (مقياس ييل - براون)</h3>
+                    <p class="text-xs text-slate-500 mb-4">ماذا يعني تقييمك في مقياس ييل - براون للوسواس القهري:</p>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-sm border-collapse">
+                            <thead>
+                                <tr class="bg-slate-100 text-slate-700">
+                                    <th class="p-2.5 border border-slate-200 text-center font-extrabold w-28">المعدل</th>
+                                    <th class="p-2.5 border border-slate-200 text-center font-extrabold w-28">شدة الاضطراب</th>
+                                    <th class="p-2.5 border border-slate-200 text-right font-extrabold">التفسير الإكلينيكي</th>
+                                </tr>
+                            </thead>
+                            <tbody id="official-correction-tbody">
+                                <!-- Rendered dynamically -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Smart Automatic Clinical Notes & Recommendations -->
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-6">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                        <div>
+                            <h3 class="text-base font-extrabold text-slate-900">الملاحظات والتوصيات الإكلينيكية التلقائية</h3>
+                            <p class="text-xs text-slate-500 mt-0.5">مولّدة تلقائياً حسب شدة الحالة وتوزيع الأعراض، ويمكنك تعديلها بحرية قبل الطباعة.</p>
+                        </div>
+                        <button type="button" onclick="regenerateAutoNotes()" class="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-clinical-50 hover:bg-clinical-100 text-clinical-700 border border-clinical-200 transition-colors">
+                            إعادة توليد الملاحظات التلقائية
+                        </button>
+                    </div>
+                    <textarea id="final-notes-textarea" rows="12" class="w-full p-4 rounded-xl border border-slate-200 bg-slate-50/60 focus:bg-white focus:border-clinical-700 focus:ring-4 focus:ring-clinical-500/10 outline-none transition-all text-sm leading-relaxed text-slate-800 font-medium"></textarea>
+                </div>
+
+            </section>
+        </main>
+
+        <!-- Subtle Footer -->
+        <footer class="py-5 text-center text-xs text-slate-400 font-medium">
+            مقياس ييل - براون للوسواس القهري (Y-BOCS) • مصمم التطبيق: <span dir="ltr" class="font-bold text-slate-600">A-M-R -ELGAMAL</span>
+        </footer>
+    </div>
+
+    <!-- ==========================================
+         SAVED CASES SLIDE-OVER DRAWER
+         ========================================== -->
+    <div id="saved-drawer-backdrop" class="fixed inset-0 z-50 hidden bg-slate-900/40 backdrop-blur-[2px] no-print" onclick="closeSavedDrawer()">
+        <div class="absolute top-0 bottom-0 left-0 w-full max-w-sm bg-white shadow-2xl flex flex-col" onclick="event.stopPropagation()">
+            <div class="p-4 border-b border-slate-200 flex items-center justify-between">
+                <h3 class="text-base font-extrabold text-slate-900">الحالات المحفوظة</h3>
+                <button type="button" onclick="closeSavedDrawer()" class="w-8 h-8 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center text-sm font-bold">✕</button>
+            </div>
+            <div id="saved-cases-list" class="flex-1 overflow-y-auto p-4 space-y-3">
+                <!-- Populated dynamically -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notifications -->
+    <div id="toast-container" class="fixed bottom-5 left-5 z-50 flex flex-col gap-2 no-print"></div>
+
+    <!-- ==========================================
+         DEDICATED A4 PRINTABLE CLINICAL REPORT
+         ========================================== -->
+    <div id="print-report" dir="rtl"></div>
+
+    <!-- ==========================================
+         APPLICATION DATA, BESPOKE SVGs & LOGIC
+         ========================================== -->
+    <script>
+        // 1. Exact Verbatim 10 Y-BOCS Items
+        const YBOCS_ITEMS = [
+            // Section 1: Obsessions (1–5)
+            {
+                id: 1,
+                section: 'obsessions',
+                shortTitle: 'وقت الأفكار الوسواسية',
+                title: 'مقدار الوقت الذي تستغرقه الأفكار الوسواسية',
+                options: [
+                    'لا شيء',
+                    'أقل من ساعة في اليوم ، أو تتكرر أحياناً (بمعدل 8 مرات فأقل يومياً)',
+                    'من ساعة إلى 3 ساعات في اليوم، أو تتكرر كثيراً (أكثر من 8 مرات في اليوم لكن معظم ساعات اليوم خالية من الأفكار الوسواسية)',
+                    'من 3 إلى 8 ساعات في اليوم ، أو تحدث كثيراً جداً (تحدث أكثر من 8 مرات في اليوم وفي معظم ساعات اليوم)',
+                    'أكثر من 8 ساعات في اليوم ، أو تحدث بشكل دائم (أكثر من تحملها ونادراً ما تمر ساعة بدون وساوس كثيرة)'
+                ]
+            },
+            {
+                id: 2,
+                section: 'obsessions',
+                shortTitle: 'تعارض الأفكار مع الحياة',
+                title: 'مقدار التعارض الذي تحدثه الأفكار الوسواسية مع نشاطاتك الاجتماعية والعملية.',
+                options: [
+                    'لا يوجد',
+                    'تعارض خفيف مع النشاطات الاجتماعية أو العملية ولكن النشاط العام لا يتأثر.',
+                    'تعارض واضح في النشاطات الاجتماعية أو العملية ولكن يمكن السيطرة عليه.',
+                    'تسبب خللاً كبيراً في أداء النشاطات الاجتماعية أو العملية.',
+                    'تسبب خللاً بليغاً.'
+                ]
+            },
+            {
+                id: 3,
+                section: 'obsessions',
+                shortTitle: 'التوتر والقلق المصاحب للأفكار',
+                title: 'مقدار التوتر والقلق المصاحب للأفكار الوسواسية.',
+                options: [
+                    'لا يوجد',
+                    'خفيف (أحياناً) ، ليس مزعجاً.',
+                    'متوسط (غالباً) ومزعجاً ولكن يمكن السيطرة عليه.',
+                    'شديد (أغلب الوقت) ومزعج جداً .',
+                    'توتر بليغ (دائم) لحد الإعاقة تقريباً .'
+                ]
+            },
+            {
+                id: 4,
+                section: 'obsessions',
+                shortTitle: 'مقاومة الأفكار الوسواسية',
+                title: 'مقدار الجهد المبذول في مقاومة الأفكار الوسواسية (بغض النظر عن نجاحك في المقاومة).',
+                options: [
+                    'لا أبذل جهداً حتى أقاوم دائماً (أو أن الأفكار قليلة جداً بحيث لا حاجة للمقاومة).',
+                    'أحاول أن أقاوم معظم الوقت.',
+                    'أبذل بعض الجهد حتى أقاوم.',
+                    'أستسلم لكل الأفكار الوسواسية بدون محاولة للسيطرة عليها، وإن حاولت السيطرة فيكون بعد تردد.',
+                    'أستسلم كلية وبإرادتي للأفكار الوسواسية كلها.'
+                ]
+            },
+            {
+                id: 5,
+                section: 'obsessions',
+                shortTitle: 'السيطرة على الأفكار الوسواسية',
+                title: 'مقدار سيطرتك على الأفكار الوسواسية',
+                options: [
+                    'سيطرة تامة.',
+                    'سيطرة كبيرة، عادة يمكنني أن أوقف أو أصرف انتباهي عن الوسواس عند بذل بعض الجهد والتركيز.',
+                    'سيطرة متوسطة، بعض الأحيان أستطيع إيقاف أو صرف انتباهي عن الوسواس.',
+                    'سيطرة قليلة، نادراً ما أنجح في إيقاف الوساوس، أستطيع فقط صرف الانتباه وبصعوبة.',
+                    'لا سيطرة ، نادراً ما أستطيع صرف الانتباه عن الوساوس ولو للحظات قليلة.'
+                ]
+            },
+            // Section 2: Compulsions (6–10)
+            {
+                id: 6,
+                section: 'compulsions',
+                shortTitle: 'وقت الأفعال القهرية',
+                title: 'مقدار الوقت الذي تمضيه في القيام بالأفعال القهرية',
+                options: [
+                    'لا شيء',
+                    'أقل من ساعة في اليوم ، أو تقوم بالأفعال أحياناً ( لا تزيد عن 8 مرات في اليوم).',
+                    'من ساعة إلى ثلاث ساعات في اليوم، أو تقوم بالأفعال كثيراً ( أكثر من 8 مرات في اليوم ولكن معظم الساعات تخلو من الأفعال القهرية)',
+                    'أكثر من ثلاث ساعات في اليوم ، أو تقوم بالأفعال كثيراً جداً ( أكثر من 8 مرات في اليوم وخلال معظم ساعات اليوم) .',
+                    'أكثر من 8 ساعات في اليوم أو تقوم بالأفعال بشكل دائم (أكثر من أن تحصيها ونادراً ما تمر ساعة لا تقوم فيها بالأفعال)'
+                ]
+            },
+            {
+                id: 7,
+                section: 'compulsions',
+                shortTitle: 'تعارض الأفعال مع الحياة',
+                title: 'مقدار التعارض الذي تحدثه الأفعال القهرية في نشاطاتك الاجتماعية والعملية',
+                options: [
+                    'لا يوجد',
+                    'تعارض خفيف مع النشاطات الاجتماعية أو العملية ، ولكن النشاط العام لا يتأثر',
+                    'تعارض واضح مع النشاطات الاجتماعية أو العملية ولكن يمكن السيطرة عليه',
+                    'تسبب خللاً كبيراً في أداء النشاطات الاجتماعية أو العملية',
+                    'تسبب عجزاً كبيراً'
+                ]
+            },
+            {
+                id: 8,
+                section: 'compulsions',
+                shortTitle: 'القلق عند الامتناع عن الأفعال',
+                title: 'مقدار التوتر والقلق الناتج في حال الامتناع عن القيام بالأفعال القهرية',
+                options: [
+                    'لا يوجد',
+                    'قلق بسيط عند الامتناع عن القيام بالأفعال .',
+                    'يظهر القلق لكن يمكن تحمله.',
+                    'قلق واضح ومزعج للغاية.',
+                    'قلق شديد يسبب عجزاً بليغاً.'
+                ]
+            },
+            {
+                id: 9,
+                section: 'compulsions',
+                shortTitle: 'مقاومة الأفعال القهرية',
+                title: 'مقدار الجهد المبذول في مقاومة الأفعال القهرية (بغض النظر عن مدى نجاحك في المقاومة)',
+                options: [
+                    'أبذل جهداً حتى أقاوم دائماً (أو أن الأفعال القهرية قليلة بحيث لا حاجة للمقاومة)',
+                    'أحاول أن أقاوم معظم الوقت',
+                    'أعمل بعض المحاولات للمقاومة.',
+                    'أستسلم لكل الأفعال القهرية بدون محاولة للسيطرة عليها ، وإن حاولت السيطرة فيكون بعد تردد.',
+                    'أستسلم كلية وبإرادتي لكل الأفعال القهرية.'
+                ]
+            },
+            {
+                id: 10,
+                section: 'compulsions',
+                shortTitle: 'السيطرة على الأفعال القهرية',
+                title: 'مقدار سيطرتك على الأفعال القهرية',
+                options: [
+                    'سيطرة تامة.',
+                    'عادة ما أوقف الأفعال القهرية بصعوبة',
+                    'أحياناً أستطيع إيقاف الأفعال القهرية بصعوبة.',
+                    'أستطيع بصعوبة أن أؤخر - فقط - الأفعال القهرية لكن يجب علي القيام بها حتى النهاية.',
+                    'نادراً ما أستطيع أن أؤخر القيام بالأفعال القهرية ولو للحظات.'
+                ]
+            }
+        ];
+
+        // 2. Official Y-BOCS Severity Levels (Verbatim)
+        const SEVERITY_LEVELS = [
+            {
+                min: 0, max: 7,
+                rangeLabel: 'صفر – 7',
+                label: 'خفيف جداً',
+                color: '#10B981',
+                badgeClass: 'bg-emerald-50 text-emerald-800 border-emerald-200',
+                rowClass: 'bg-emerald-50/90 text-emerald-950 font-bold',
+                desc: 'أعراض وسواس قهري خفيفة جداً. في الغالب لا تحتاج إلى العلاج إلا إذا كان معدلاً قليلاً لأنك تتجنب مواقف كثيرة أو لديك أفعال قهرية فقط أو وساوس فقط.'
+            },
+            {
+                min: 8, max: 15,
+                rangeLabel: '8 – 15',
+                label: 'خفيف',
+                color: '#0EA5E9',
+                badgeClass: 'bg-sky-50 text-sky-800 border-sky-200',
+                rowClass: 'bg-sky-50/90 text-sky-950 font-bold',
+                desc: 'أعراض خفيفة والتي من المحتمل أن تتعارض في حياتك بطرق ملحوظة. (إذا كان لديك وسواس أو أفكار فقط أو أفعال فقط فهذا يعني شدة متوسطة).'
+            },
+            {
+                min: 16, max: 23,
+                rangeLabel: '16 – 23',
+                label: 'متوسط',
+                color: '#F59E0B',
+                badgeClass: 'bg-amber-50 text-amber-800 border-amber-200',
+                rowClass: 'bg-amber-50/90 text-amber-950 font-bold',
+                desc: 'أعراض متوسطة ، إحراز 16 نقطة هو الحد الأدنى المطلوب لدخول دراسات علاج اضطراب الوسواس القهري.'
+            },
+            {
+                min: 24, max: 31,
+                rangeLabel: '24 – 31',
+                label: 'ملحوظ',
+                color: '#F97316',
+                badgeClass: 'bg-orange-50 text-orange-800 border-orange-200',
+                rowClass: 'bg-orange-50/90 text-orange-950 font-bold',
+                desc: 'أعراض ملحوظة والتي من المحتمل أن تفسد نوعية حياتك بصورة كبيرة.'
+            },
+            {
+                min: 32, max: 40,
+                rangeLabel: '32 – 40',
+                label: 'شديد',
+                color: '#EF4444',
+                badgeClass: 'bg-red-50 text-red-800 border-red-200',
+                rowClass: 'bg-red-50/90 text-red-950 font-bold',
+                desc: 'أعراض شديدة والتي من المحتمل أن تسبب عجزاً بالغاً. قد تحتاج إلى علاج يقوم به اختصاصي في اضطراب الوسواس القهري.'
+            }
+        ];
+
+        // 3. Reactive Score Accent Helper for Conceptual SVGs
+        function getReactiveAccent(score, section) {
+            if (score === undefined || score === null) {
+                return section === 'obsessions'
+                    ? { main: '#4F46E5', soft: '#EEF2FF', pulse: 'svg-pulse' }
+                    : { main: '#0284C7', soft: '#E0F2FE', pulse: 'svg-pulse' };
+            }
+            const palette = [
+                { main: '#10B981', soft: '#ECFDF5', pulse: 'svg-pulse' },
+                { main: '#0EA5E9', soft: '#F0F9FF', pulse: 'svg-pulse' },
+                { main: '#F59E0B', soft: '#FFFBEB', pulse: 'svg-pulse' },
+                { main: '#F97316', soft: '#FFF7ED', pulse: 'svg-pulse-fast' },
+                { main: '#EF4444', soft: '#FEF2F2', pulse: 'svg-pulse-fast' }
+            ];
+            return palette[score] || palette[0];
+        }
+
+        // 4. Bespoke Conceptual Animated SVG Illustrations for Q1–Q10
+        function getQuestionSVG(qId, score) {
+            const item = YBOCS_ITEMS[qId - 1];
+            const acc = getReactiveAccent(score, item.section);
+            const lvl = score !== undefined ? score : 1; // 0..4 visual intensity
+
+            switch (qId) {
+                // Q1: Clock integrated with mind silhouette & orbiting thought bubbles
+                case 1: {
+                    const arcLen = 251.2; // 2 * PI * 40
+                    const fillRatio = score === undefined ? 0.2 : (score === 0 ? 0.04 : score * 0.24);
+                    const dashOffset = arcLen * (1 - fillRatio);
+                    return `
+                        <svg viewBox="0 0 340 140" class="w-full max-w-[320px] h-[136px]" xmlns="http://www.w3.org/2000/svg">
+                            <circle cx="170" cy="70" r="54" fill="${acc.soft}" class="${acc.pulse}"/>
+                            <!-- Clock Base -->
+                            <circle cx="170" cy="70" r="40" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="4"/>
+                            <!-- Dynamic Filled Time Arc -->
+                            <circle cx="170" cy="70" r="40" fill="none" stroke="${acc.main}" stroke-width="6" stroke-linecap="round"
+                                stroke-dasharray="${arcLen}" stroke-dashoffset="${dashOffset}" transform="rotate(-90 170 70)" style="transition: stroke-dashoffset 0.5s ease, stroke 0.3s ease;"/>
+                            <!-- Clock Hands -->
+                            <line x1="170" y1="70" x2="170" y2="48" stroke="#0F172A" stroke-width="2.5" stroke-linecap="round"/>
+                            <line x1="170" y1="70" x2="${170 + (lvl * 4)}" y2="${62 + (lvl * 3)}" stroke="${acc.main}" stroke-width="2.5" stroke-linecap="round"/>
+                            <circle cx="170" cy="70" r="3.5" fill="#0F172A"/>
+                            <!-- Orbiting Thought Bubbles -->
+                            <g class="svg-float">
+                                <circle cx="96" cy="52" r="${7 + lvl * 1.5}" fill="#FFFFFF" stroke="${acc.main}" stroke-width="2"/>
+                                <circle cx="80" cy="78" r="5" fill="${acc.main}" opacity="0.45"/>
+                                <circle cx="246" cy="48" r="${6 + lvl * 1.6}" fill="#FFFFFF" stroke="${acc.main}" stroke-width="2"/>
+                                <circle cx="256" cy="84" r="${5 + lvl}" fill="${acc.main}" opacity="0.35"/>
+                            </g>
+                        </svg>`;
+                }
+
+                // Q2: Symbolic bridge connecting social & work islands with intrusive thought clouds
+                case 2: {
+                    const cloudOpacity = 0.25 + lvl * 0.18;
+                    const cloudY = 26 + lvl * 3;
+                    return `
+                        <svg viewBox="0 0 340 140" class="w-full max-w-[320px] h-[136px]" xmlns="http://www.w3.org/2000/svg">
+                            <!-- Left Island: Work (Briefcase) -->
+                            <ellipse cx="64" cy="112" rx="44" ry="12" fill="#E2E8F0"/>
+                            <rect x="48" y="80" width="32" height="22" rx="4" fill="#FFFFFF" stroke="#475569" stroke-width="2"/>
+                            <path d="M58 80 V75 H70 V80" fill="none" stroke="#475569" stroke-width="2"/>
+                            <!-- Right Island: Social (Two People) -->
+                            <ellipse cx="276" cy="112" rx="44" ry="12" fill="#E2E8F0"/>
+                            <circle cx="268" cy="78" r="6" fill="#475569"/>
+                            <path d="M258 102 C258 91, 278 91, 278 102" fill="#475569"/>
+                            <circle cx="286" cy="81" r="5" fill="#64748B"/>
+                            <path d="M278 102 C278 93, 294 93, 294 102" fill="#64748B"/>
+                            <!-- Connecting Bridge -->
+                            <path d="M104 106 Q170 76, 236 106" fill="none" stroke="#0F766E" stroke-width="3.5" stroke-linecap="round"/>
+                            <line x1="138" y1="95" x2="138" y2="112" stroke="#94A3B8" stroke-width="2"/>
+                            <line x1="170" y1="90" x2="170" y2="112" stroke="#94A3B8" stroke-width="2"/>
+                            <line x1="202" y1="95" x2="202" y2="112" stroke="#94A3B8" stroke-width="2"/>
+                            <!-- Intrusive Thought Cloud Above Bridge -->
+                            <g class="svg-float" transform="translate(0, ${cloudY - 26})">
+                                <path d="M138 56 C126 56, 122 42, 134 38 C136 26, 156 22, 166 31 C178 23, 200 28, 202 41 C214 43, 212 56, 198 56 Z" fill="${acc.main}" opacity="${cloudOpacity}" style="transition: all 0.3s ease;"/>
+                                <path d="M156 56 L152 68 M172 56 L170 70 M186 56 L188 67" stroke="${acc.main}" stroke-width="2" stroke-linecap="round" opacity="${lvl > 0 ? 0.7 : 0.15}"/>
+                            </g>
+                        </svg>`;
+                }
+
+                // Q3: Mind/Heart ECG wave rhythm monitor
+                case 3: {
+                    const amp = 6 + lvl * 7;
+                    const wavePath = `M30 74 L95 74 L112 ${74 - amp} L128 ${74 + amp} L144 ${74 - amp * 1.2} L162 ${74 + amp * 0.9} L178 74 L210 74 L224 ${74 - amp * 0.8} L238 ${74 + amp * 0.8} L252 74 L310 74`;
+                    return `
+                        <svg viewBox="0 0 340 140" class="w-full max-w-[320px] h-[136px]" xmlns="http://www.w3.org/2000/svg">
+                            <rect x="24" y="22" width="292" height="96" rx="16" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="2"/>
+                            <!-- Grid lines -->
+                            <line x1="24" y1="74" x2="316" y2="74" stroke="#F1F5F9" stroke-width="1.5"/>
+                            <!-- Dynamic ECG Wave -->
+                            <path d="${wavePath}" fill="none" stroke="${acc.main}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" style="transition: all 0.35s ease;"/>
+                            <!-- Glowing Heart/Mind Node -->
+                            <circle cx="170" cy="36" r="10" fill="${acc.soft}" class="${acc.pulse}"/>
+                            <circle cx="170" cy="36" r="4.5" fill="${acc.main}"/>
+                        </svg>`;
+                }
+
+                // Q4: Protective translucent shield deflecting incoming swirling thought arrows
+                case 4: {
+                    const shieldOpacity = 0.95 - lvl * 0.16;
+                    return `
+                        <svg viewBox="0 0 340 140" class="w-full max-w-[320px] h-[136px]" xmlns="http://www.w3.org/2000/svg">
+                            <!-- Incoming Thought Arrows -->
+                            <g class="svg-float">
+                                <path d="M52 46 Q95 40, 134 54" fill="none" stroke="${acc.main}" stroke-width="2.5" stroke-linecap="round" class="svg-dash"/>
+                                <polygon points="134,54 124,49 126,58" fill="${acc.main}"/>
+                                <path d="M46 74 Q92 74, 132 74" fill="none" stroke="${acc.main}" stroke-width="2.5" stroke-linecap="round" class="svg-dash"/>
+                                <polygon points="132,74 122,69 122,79" fill="${acc.main}"/>
+                                <path d="M56 102 Q96 104, 134 92" fill="none" stroke="${acc.main}" stroke-width="2.5" stroke-linecap="round" class="svg-dash"/>
+                                <polygon points="134,92 124,89 126,98" fill="${acc.main}"/>
+                            </g>
+                            <!-- Protective Shield -->
+                            <g transform="translate(155, 24)" style="opacity: ${shieldOpacity}; transition: opacity 0.3s ease;">
+                                <path d="M35 4 L66 16 V46 C66 68, 52 84, 35 92 C18 84, 4 68, 4 46 V16 Z" fill="${acc.soft}" stroke="${acc.main}" stroke-width="3"/>
+                                <path d="M23 48 L32 57 L48 38" fill="none" stroke="${acc.main}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+                            </g>
+                            <!-- Calm Space Behind Shield -->
+                            <circle cx="272" cy="70" r="24" fill="#ECFDF5" stroke="#10B981" stroke-width="1.8" stroke-dasharray="4 4"/>
+                            <circle cx="272" cy="70" r="7" fill="#10B981" opacity="0.7"/>
+                        </svg>`;
+                }
+
+                // Q5: Balanced mental steering dial / spotlight beam redirecting focus
+                case 5: {
+                    const angle = -35 + lvl * 18; // Shifts from calm light (-35) toward dark loop (+37)
+                    return `
+                        <svg viewBox="0 0 340 140" class="w-full max-w-[320px] h-[136px]" xmlns="http://www.w3.org/2000/svg">
+                            <!-- Calm Light Side (Right) -->
+                            <circle cx="268" cy="48" r="22" fill="#CCFBF1" class="svg-pulse"/>
+                            <circle cx="268" cy="48" r="10" fill="#0F766E"/>
+                            <!-- Dark Thought Loop (Left) -->
+                            <circle cx="72" cy="48" r="22" fill="#F1F5F9" stroke="#94A3B8" stroke-width="2" stroke-dasharray="5 4" class="svg-spin-slow"/>
+                            <circle cx="72" cy="48" r="9" fill="#64748B" opacity="0.6"/>
+                            <!-- Spotlight Beam -->
+                            <g transform="translate(170, 102) rotate(${angle})" style="transition: transform 0.45s cubic-bezier(0.22,1,0.36,1);">
+                                <polygon points="-8,0 8,0 26,-70 -26,-70" fill="${acc.main}" opacity="0.18"/>
+                                <line x1="0" y1="0" x2="0" y2="-56" stroke="${acc.main}" stroke-width="3" stroke-linecap="round"/>
+                                <circle cx="0" cy="-58" r="4.5" fill="${acc.main}"/>
+                            </g>
+                            <!-- Steering Dial Base -->
+                            <path d="M134 102 A36 36 0 0 1 206 102 Z" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="2.5"/>
+                            <circle cx="170" cy="102" r="7" fill="#0F172A"/>
+                        </svg>`;
+                }
+
+                // Q6: Interlocking circular habit/ritual gears around daily timepiece
+                case 6: {
+                    return `
+                        <svg viewBox="0 0 340 140" class="w-full max-w-[320px] h-[136px]" xmlns="http://www.w3.org/2000/svg">
+                            <!-- Main Ritual Gear -->
+                            <g transform="translate(145, 70)">
+                                <circle cx="0" cy="0" r="36" fill="${acc.soft}" stroke="${acc.main}" stroke-width="3" stroke-dasharray="10 6" class="svg-spin-slow"/>
+                                <circle cx="0" cy="0" r="22" fill="#FFFFFF" stroke="${acc.main}" stroke-width="2.2"/>
+                                <line x1="0" y1="0" x2="0" y2="-13" stroke="#0F172A" stroke-width="2.2" stroke-linecap="round"/>
+                                <line x1="0" y1="0" x2="10" y2="5" stroke="${acc.main}" stroke-width="2.2" stroke-linecap="round"/>
+                            </g>
+                            <!-- Interlocking Second Gear -->
+                            <g transform="translate(212, 84)">
+                                <circle cx="0" cy="0" r="24" fill="#FFFFFF" stroke="#0284C7" stroke-width="3" stroke-dasharray="7 5" class="svg-spin-reverse"/>
+                                <circle cx="0" cy="0" r="10" fill="#E0F2FE"/>
+                            </g>
+                            <!-- Repeating Loop Arrows -->
+                            <path d="M84 48 A48 48 0 0 1 110 24" fill="none" stroke="${acc.main}" stroke-width="2.2" stroke-linecap="round"/>
+                            <polygon points="112,23 102,22 107,30" fill="${acc.main}"/>
+                        </svg>`;
+                }
+
+                // Q7: Daily path with repetitive detour loops interrupting life/work milestones
+                case 7: {
+                    const loops = Math.max(1, lvl);
+                    return `
+                        <svg viewBox="0 0 340 140" class="w-full max-w-[320px] h-[136px]" xmlns="http://www.w3.org/2000/svg">
+                            <!-- Start & Goal Milestones -->
+                            <circle cx="44" cy="90" r="10" fill="#0F766E"/>
+                            <circle cx="296" cy="90" r="10" fill="#0284C7"/>
+                            <!-- Straight Ideal Path -->
+                            <line x1="54" y1="90" x2="286" y2="90" stroke="#CBD5E1" stroke-width="2" stroke-dasharray="5 5"/>
+                            <!-- Detour Loops -->
+                            <path d="M54 90 C85 90, 95 36, 124 36 C150 36, 146 90, 122 90 C158 90, 174 34, 206 34 C232 34, 228 90, 204 90 L286 90"
+                                fill="none" stroke="${acc.main}" stroke-width="3" stroke-linecap="round" class="svg-dash"/>
+                            <!-- Loop Intensity Badges -->
+                            <circle cx="124" cy="36" r="${5 + loops}" fill="${acc.soft}" stroke="${acc.main}" stroke-width="2"/>
+                            <circle cx="206" cy="34" r="${5 + loops}" fill="${acc.soft}" stroke="${acc.main}" stroke-width="2" opacity="${lvl >= 2 ? 1 : 0.35}"/>
+                        </svg>`;
+                }
+
+                // Q8: Pause symbol holding back an emotional pressure/tension gauge with rising ripples
+                case 8: {
+                    const fillH = 16 + lvl * 18;
+                    const fillY = 112 - fillH;
+                    return `
+                        <svg viewBox="0 0 340 140" class="w-full max-w-[320px] h-[136px]" xmlns="http://www.w3.org/2000/svg">
+                            <!-- Pause Circle -->
+                            <g transform="translate(115, 70)" class="svg-float">
+                                <circle cx="0" cy="0" r="32" fill="#FFFFFF" stroke="#0F766E" stroke-width="3"/>
+                                <rect x="-10" y="-13" width="7" height="26" rx="2.5" fill="#0F766E"/>
+                                <rect x="3" y="-13" width="7" height="26" rx="2.5" fill="#0F766E"/>
+                            </g>
+                            <!-- Ripples -->
+                            <path d="M162 56 Q172 70, 162 84" fill="none" stroke="${acc.main}" stroke-width="2.2" stroke-linecap="round" class="${acc.pulse}"/>
+                            <path d="M174 46 Q188 70, 174 94" fill="none" stroke="${acc.main}" stroke-width="2" stroke-linecap="round" opacity="0.6" class="${acc.pulse}"/>
+                            <!-- Tension Pressure Gauge -->
+                            <rect x="212" y="24" width="32" height="90" rx="16" fill="#F1F5F9" stroke="#CBD5E1" stroke-width="2.5"/>
+                            <rect x="216" y="${fillY}" width="24" height="${fillH}" rx="12" fill="${acc.main}" style="transition: all 0.4s ease;"/>
+                        </svg>`;
+                }
+
+                // Q9: Steady anchor resisting a circular magnetic pull of compulsive habits
+                case 9: {
+                    return `
+                        <svg viewBox="0 0 340 140" class="w-full max-w-[320px] h-[136px]" xmlns="http://www.w3.org/2000/svg">
+                            <!-- Magnetic Habit Vortex (Left) -->
+                            <g transform="translate(105, 70)">
+                                <circle cx="0" cy="0" r="38" fill="${acc.soft}" stroke="${acc.main}" stroke-width="2" stroke-dasharray="8 6" class="svg-spin-slow"/>
+                                <circle cx="0" cy="0" r="22" fill="none" stroke="${acc.main}" stroke-width="2.2" stroke-dasharray="5 5" class="svg-spin-reverse"/>
+                                <circle cx="0" cy="0" r="7" fill="${acc.main}"/>
+                            </g>
+                            <!-- Pull Lines -->
+                            <line x1="148" y1="70" x2="206" y2="70" stroke="${acc.main}" stroke-width="2.5" class="svg-dash"/>
+                            <!-- Steady Anchor (Right) -->
+                            <g transform="translate(232, 34)" class="svg-float-slow">
+                                <circle cx="0" cy="8" r="7" fill="none" stroke="#0F766E" stroke-width="3"/>
+                                <line x1="0" y1="15" x2="0" y2="68" stroke="#0F766E" stroke-width="3.5" stroke-linecap="round"/>
+                                <line x1="-16" y1="28" x2="16" y2="28" stroke="#0F766E" stroke-width="3" stroke-linecap="round"/>
+                                <path d="M-24 52 C-24 72, 24 72, 24 52" fill="none" stroke="#0F766E" stroke-width="3.5" stroke-linecap="round"/>
+                            </g>
+                        </svg>`;
+                }
+
+                // Q10: Hourglass & pause-control lever holding back a chain of falling dominoes
+                case 10: {
+                    const tilt = lvl * 8;
+                    return `
+                        <svg viewBox="0 0 340 140" class="w-full max-w-[320px] h-[136px]" xmlns="http://www.w3.org/2000/svg">
+                            <!-- Hourglass (Right) -->
+                            <g transform="translate(248, 34)" class="svg-float">
+                                <line x1="-18" y1="0" x2="18" y2="0" stroke="#0F766E" stroke-width="3" stroke-linecap="round"/>
+                                <line x1="-18" y1="72" x2="18" y2="72" stroke="#0F766E" stroke-width="3" stroke-linecap="round"/>
+                                <path d="M-14 0 L14 0 L2 36 L14 72 L-14 72 L-2 36 Z" fill="#F0FDFA" stroke="#0F766E" stroke-width="2.2"/>
+                                <polygon points="-8,6 8,6 0,28" fill="#14B8A6" opacity="0.7"/>
+                                <polygon points="-9,68 9,68 0,52" fill="#0F766E" opacity="0.85"/>
+                            </g>
+                            <!-- Chain of Dominoes (Left) -->
+                            <g transform="translate(76, 106)">
+                                <rect x="0" y="-58" width="16" height="58" rx="4" fill="#FFFFFF" stroke="${acc.main}" stroke-width="2.5" transform="rotate(${tilt} 8 0)" style="transition: transform 0.35s ease;"/>
+                                <rect x="34" y="-58" width="16" height="58" rx="4" fill="${acc.soft}" stroke="${acc.main}" stroke-width="2.5" transform="rotate(${tilt * 0.7} 42 0)" style="transition: transform 0.35s ease;"/>
+                                <rect x="68" y="-58" width="16" height="58" rx="4" fill="#FFFFFF" stroke="#0F766E" stroke-width="2.5" transform="rotate(${tilt * 0.35} 76 0)" style="transition: transform 0.35s ease;"/>
+                            </g>
+                            <!-- Control Lever Bar -->
+                            <line x1="184" y1="36" x2="184" y2="108" stroke="#0F172A" stroke-width="3" stroke-linecap="round"/>
+                            <circle cx="184" cy="36" r="6" fill="${acc.main}"/>
+                        </svg>`;
+                }
+
+                default:
+                    return '';
+            }
+        }
+
+        // 5. State
+        const STORAGE_KEY = 'ybocs_scale_amr_elgamal_v1';
+        const state = {
+            step: 1,
+            currentQIndex: 0, // 0..9
+            scores: {}, // { 1: 2, ..., 10: 1 }
+            manualFinalNotes: false
+        };
+
+        // 6. Init
+        window.addEventListener('DOMContentLoaded', () => {
+            document.getElementById('eval-date').value = new Date().toISOString().split('T')[0];
+            updateSavedCount();
+            goToStep(1);
+        });
+
+        // 7. Toast Helper
+        function showToast(msg, type = 'info') {
+            const container = document.getElementById('toast-container');
+            const el = document.createElement('div');
+            const styles = {
+                success: 'bg-emerald-600 text-white',
+                warning: 'bg-amber-600 text-white',
+                info: 'bg-slate-900 text-white'
+            };
+            el.className = `toast-pop px-4 py-2.5 rounded-xl shadow-lg text-xs sm:text-sm font-bold ${styles[type] || styles.info}`;
+            el.textContent = msg;
+            container.appendChild(el);
+            setTimeout(() => {
+                el.style.opacity = '0';
+                el.style.transition = 'opacity 0.25s ease';
+                setTimeout(() => el.remove(), 260);
+            }, 2800);
+        }
+
+        // 8. Stepper Navigation
+        function goToStep(stepNum) {
+            if (stepNum === 3) {
+                const missing = getUnansweredItems();
+                if (missing.length > 0) {
+                    goToStep(2);
+                    showUnansweredBanner(missing);
+                    return;
+                }
+            }
+
+            state.step = stepNum;
+            toggleIndexPopover(false);
+
+            [1, 2, 3].forEach(n => {
+                const sec = document.getElementById(`step-${n}`);
+                const btn = document.getElementById(`stepper-${n}`);
+                const numBadge = btn.querySelector('.step-num');
+
+                if (n === stepNum) {
+                    sec.classList.remove('hidden');
+                    btn.className = 'flex items-center justify-center gap-2 py-2 px-2 rounded-xl text-xs sm:text-sm font-extrabold bg-clinical-50 text-clinical-700 border border-clinical-200/80 transition-all';
+                    numBadge.className = 'step-num w-6 h-6 rounded-full flex items-center justify-center text-xs font-extrabold shrink-0 bg-clinical-700 text-white';
+                } else {
+                    sec.classList.add('hidden');
+                    btn.className = 'flex items-center justify-center gap-2 py-2 px-2 rounded-xl text-xs sm:text-sm font-bold text-slate-500 hover:bg-slate-50 transition-all';
+                    numBadge.className = 'step-num w-6 h-6 rounded-full flex items-center justify-center text-xs font-extrabold shrink-0 bg-slate-200 text-slate-600';
+                }
+            });
+
+            if (stepNum === 2) renderQuestion();
+            if (stepNum === 3) renderResults();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function getUnansweredItems() {
+            return YBOCS_ITEMS.filter(item => state.scores[item.id] === undefined);
+        }
+
+        function showUnansweredBanner(missing) {
+            const banner = document.getElementById('unanswered-banner');
+            document.getElementById('unanswered-banner-text').textContent =
+                `يرجى الإجابة على جميع البنود قبل عرض النتيجة (متبقي ${missing.length} بند: رقم ${missing.map(m => m.id).join('، ')}).`;
+            banner.classList.remove('hidden');
+        }
+
+        function jumpToFirstUnanswered() {
+            const missing = getUnansweredItems();
+            if (missing.length > 0) {
+                state.currentQIndex = missing[0].id - 1;
+                document.getElementById('unanswered-banner').classList.add('hidden');
+                renderQuestion();
+            }
+        }
+
+        // 9. Step 2: Render Focused Question + Reactive SVG
+        function toggleIndexPopover(forceState) {
+            const pop = document.getElementById('items-index-popover');
+            const show = typeof forceState === 'boolean' ? forceState : pop.classList.contains('hidden');
+            if (show) {
+                renderIndexGrid();
+                pop.classList.remove('hidden');
+            } else {
+                pop.classList.add('hidden');
+            }
+        }
+
+        function renderIndexGrid() {
+            const grid = document.getElementById('items-index-grid');
+            grid.innerHTML = YBOCS_ITEMS.map((item, idx) => {
+                const answered = state.scores[item.id] !== undefined;
+                const isCurrent = idx === state.currentQIndex;
+                return `
+                    <button type="button" onclick="jumpToQuestion(${idx})" class="flex flex-col items-center justify-center py-2 rounded-xl border text-xs font-extrabold transition-all ${
+                        isCurrent
+                            ? 'border-clinical-700 bg-clinical-50 text-clinical-700 ring-2 ring-clinical-500/20'
+                            : answered
+                                ? 'border-emerald-200 bg-emerald-50/70 text-emerald-800 hover:bg-emerald-100/70'
+                                : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50'
+                    }">
+                        <span>${item.id}</span>
+                        <span class="w-1.5 h-1.5 rounded-full mt-1 ${answered ? 'bg-emerald-500' : 'bg-slate-300'}"></span>
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function jumpToQuestion(idx) {
+            state.currentQIndex = idx;
+            toggleIndexPopover(false);
+            renderQuestion();
+        }
+
+        function renderQuestion() {
+            const item = YBOCS_ITEMS[state.currentQIndex];
+            const selected = state.scores[item.id];
+            const answeredCount = Object.keys(state.scores).length;
+            const isObs = item.section === 'obsessions';
+            const sectionNum = isObs ? item.id : item.id - 5;
+
+            // Section Pill
+            const pill = document.getElementById('section-pill');
+            if (isObs) {
+                pill.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-extrabold bg-indigo-50 text-indigo-700 border border-indigo-200/80';
+                pill.textContent = `القسم الأول: الأفكار الوسواسية (البند ${sectionNum} من ٥)`;
+            } else {
+                pill.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-extrabold bg-sky-50 text-sky-700 border border-sky-200/80';
+                pill.textContent = `القسم الثاني: الأفعال القهرية (البند ${sectionNum} من ٥)`;
+            }
+
+            // Progress Bar
+            document.getElementById('answered-count-label').textContent = answeredCount;
+            document.getElementById('q-progress-bar').style.width = `${(answeredCount / 10) * 100}%`;
+            if (answeredCount === 10) {
+                document.getElementById('unanswered-banner').classList.add('hidden');
+            }
+
+            // 5 Options (0 to 4)
+            const optionsHTML = item.options.map((text, val) => {
+                const isSelected = selected === val;
+                return `
+                    <button type="button" onclick="selectScore(${item.id}, ${val})" class="option-card w-full text-right p-3.5 sm:p-4 rounded-xl border-2 flex items-start gap-3 ${
+                        isSelected
+                            ? (isObs ? 'border-indigo-600 bg-indigo-50/70 shadow-sm' : 'border-sky-600 bg-sky-50/70 shadow-sm')
+                            : 'border-slate-200/90 bg-white hover:border-slate-300 hover:bg-slate-50/50'
+                    }">
+                        <span class="w-7 h-7 rounded-lg flex items-center justify-center text-xs font-black shrink-0 mt-0.5 ${
+                            isSelected
+                                ? (isObs ? 'bg-indigo-600 text-white' : 'bg-sky-600 text-white')
+                                : 'bg-slate-100 text-slate-700'
+                        }">${val}</span>
+                        <span class="flex-1 text-sm text-slate-800 leading-relaxed font-medium">${text}</span>
+                        ${isSelected ? `<span class="w-6 h-6 rounded-full flex items-center justify-center text-xs font-black shrink-0 ${isObs ? 'bg-indigo-600 text-white' : 'bg-sky-600 text-white'}">✓</span>` : ''}
+                    </button>
+                `;
+            }).join('');
+
+            // Question Card + Reactive SVG Container
+            document.getElementById('question-card-container').innerHTML = `
+                <div class="q-enter bg-white rounded-2xl shadow-sm border border-slate-200/80 p-5 sm:p-7">
+                    <!-- Bespoke Reactive Conceptual Illustration -->
+                    <div class="rounded-2xl bg-slate-50/80 border border-slate-200/70 p-3 mb-5 flex flex-col items-center justify-center">
+                        ${getQuestionSVG(item.id, selected)}
+                    </div>
+
+                    <div class="mb-4">
+                        <div class="text-xs font-bold ${isObs ? 'text-indigo-600' : 'text-sky-600'} mb-1">البند رقم ${item.id}</div>
+                        <h2 class="text-base sm:text-lg font-extrabold text-slate-900 leading-snug">${item.title}</h2>
+                    </div>
+
+                    <div class="space-y-2.5">
+                        ${optionsHTML}
+                    </div>
+                </div>
+            `;
+
+            // Bottom Nav Row
+            document.getElementById('btn-prev-q').disabled = state.currentQIndex === 0;
+            const scorePill = document.getElementById('current-score-pill');
+            if (selected !== undefined) {
+                scorePill.className = 'px-3.5 py-1.5 rounded-full text-xs font-extrabold bg-clinical-50 text-clinical-700 border border-clinical-200';
+                scorePill.textContent = `الدرجة المختارة: ${selected}`;
+            } else {
+                scorePill.className = 'px-3.5 py-1.5 rounded-full text-xs font-bold bg-slate-100 text-slate-500';
+                scorePill.textContent = 'اختر الدرجة (0 – 4)';
+            }
+
+            document.getElementById('btn-next-q').textContent =
+                state.currentQIndex === 9 ? 'عرض النتيجة والتقرير' : 'التالي';
+        }
+
+        function selectScore(itemId, value) {
+            state.scores[itemId] = value;
+            state.manualFinalNotes = false;
+            renderQuestion();
+        }
+
+        function prevQuestion() {
+            if (state.currentQIndex > 0) {
+                state.currentQIndex--;
+                renderQuestion();
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+        }
+
+        function nextQuestion() {
+            if (state.currentQIndex < 9) {
+                state.currentQIndex++;
+                renderQuestion();
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            } else {
+                const missing = getUnansweredItems();
+                if (missing.length > 0) {
+                    showUnansweredBanner(missing);
+                } else {
+                    goToStep(3);
+                }
+            }
+        }
+
+        // 10. Scoring & Interpretation
+        function getSubscaleScores() {
+            let obs = 0, comp = 0;
+            for (let i = 1; i <= 5; i++) obs += (Number(state.scores[i]) || 0);
+            for (let i = 6; i <= 10; i++) comp += (Number(state.scores[i]) || 0);
+            return { obs, comp, total: obs + comp };
+        }
+
+        function getSeverity(total) {
+            return SEVERITY_LEVELS.find(l => total >= l.min && total <= l.max) || SEVERITY_LEVELS[0];
+        }
+
+        function getCaseInfo() {
+            return {
+                name: document.getElementById('patient-name').value.trim() || 'غير محدد',
+                fileNo: document.getElementById('file-number').value.trim() || 'غير محدد',
+                date: document.getElementById('eval-date').value || new Date().toISOString().split('T')[0],
+                examiner: document.getElementById('examiner-name').value.trim() || 'غير محدد'
+            };
+        }
+
+        // 11. Step 3: Results Balance SVG & Dashboard
+        function buildResultsBalanceSVG(obs, comp) {
+            const obsPct = (obs / 20) * 100;
+            const compPct = (comp / 20) * 100;
+            const tilt = Math.max(-14, Math.min(14, (comp - obs) * 0.8)); // subtle balance tilt
+
+            return `
+                <svg viewBox="0 0 380 130" class="w-full max-w-[360px] h-[124px]" xmlns="http://www.w3.org/2000/svg">
+                    <!-- Center Fulcrum -->
+                    <polygon points="190,74 176,112 204,112" fill="#E2E8F0"/>
+                    <rect x="155" y="112" width="70" height="7" rx="3.5" fill="#94A3B8"/>
+
+                    <!-- Tilting Balance Beam -->
+                    <g transform="translate(190, 74) rotate(${tilt})" style="transition: transform 0.7s cubic-bezier(0.22,1,0.36,1);">
+                        <line x1="-125" y1="0" x2="125" y2="0" stroke="#0F766E" stroke-width="4" stroke-linecap="round"/>
+                        <circle cx="0" cy="0" r="6" fill="#0F172A"/>
+
+                        <!-- Right Pan: Obsessions (RTL visually right = +110) -->
+                        <g transform="translate(110, 0)">
+                            <circle cx="0" cy="-26" r="24" fill="#EEF2FF" stroke="#4F46E5" stroke-width="2.5"/>
+                            <circle cx="0" cy="-26" r="${Math.max(4, (obsPct / 100) * 20)}" fill="#4F46E5" opacity="0.28"/>
+                            <text x="0" y="-22" text-anchor="middle" font-size="12" font-weight="900" fill="#312E81">${obs}/20</text>
+                            <text x="0" y="16" text-anchor="middle" font-size="10" font-weight="700" fill="#4F46E5">الأفكار الوسواسية</text>
+                        </g>
+
+                        <!-- Left Pan: Compulsions (RTL visually left = -110) -->
+                        <g transform="translate(-110, 0)">
+                            <circle cx="0" cy="-26" r="24" fill="#E0F2FE" stroke="#0284C7" stroke-width="2.5"/>
+                            <circle cx="0" cy="-26" r="${Math.max(4, (compPct / 100) * 20)}" fill="#0284C7" opacity="0.28"/>
+                            <text x="0" y="-22" text-anchor="middle" font-size="12" font-weight="900" fill="#0C4A6E">${comp}/20</text>
+                            <text x="0" y="16" text-anchor="middle" font-size="10" font-weight="700" fill="#0284C7">الأفعال القهرية</text>
+                        </g>
+                    </g>
+                </svg>
+            `;
+        }
+
+        function buildItemsSVGChart() {
+            const rowH = 30;
+            const totalH = YBOCS_ITEMS.length * rowH + 16;
+            const maxBarW = 240;
+
+            const rows = YBOCS_ITEMS.map((item, idx) => {
+                const y = idx * rowH + 10;
+                const sc = Number(state.scores[item.id]) || 0;
+                const barW = (sc / 4) * maxBarW;
+                const fill = item.section === 'obsessions' ? '#4F46E5' : '#0284C7';
+                return `
+                    <g transform="translate(0, ${y})">
+                        <text x="580" y="15" text-anchor="end" font-size="11.5" font-weight="700" fill="#334155">${item.id}. ${item.shortTitle}</text>
+                        <rect x="60" y="5" width="${maxBarW}" height="12" rx="6" fill="#F1F5F9"/>
+                        <rect x="${60 + (maxBarW - barW)}" y="5" width="${barW}" height="12" rx="6" fill="${fill}" style="transition: width 0.5s ease;"/>
+                        <text x="44" y="15" text-anchor="end" font-size="12" font-weight="900" fill="${fill}">${sc}/4</text>
+                    </g>
+                `;
+            }).join('');
+
+            return `
+                <svg viewBox="0 0 600 ${totalH}" class="w-full min-w-[460px] h-auto" xmlns="http://www.w3.org/2000/svg">
+                    ${rows}
+                </svg>
+            `;
+        }
+
+        function renderResults() {
+            const info = getCaseInfo();
+            const { obs, comp, total } = getSubscaleScores();
+            const sev = getSeverity(total);
+
+            // Circular Gauge
+            const arc = document.getElementById('result-ring-arc');
+            const circ = 2 * Math.PI * 58; // 364.42
+            arc.style.stroke = sev.color;
+            setTimeout(() => {
+                arc.style.strokeDashoffset = circ * (1 - (total / 40));
+            }, 60);
+
+            document.getElementById('result-total-num').textContent = total;
+            const badge = document.getElementById('result-severity-badge');
+            badge.className = `inline-block px-4 py-1.5 rounded-xl text-base font-extrabold border mb-2.5 ${sev.badgeClass}`;
+            badge.textContent = `${sev.label} (${sev.rangeLabel})`;
+            document.getElementById('result-official-desc').textContent = sev.desc;
+
+            // Ruler Pointer (0 -> 0%, 40 -> 100% from right)
+            const pct = (total / 40) * 100;
+            document.getElementById('ruler-pointer').style.right = `${pct}%`;
+            document.getElementById('ruler-pointer-val').textContent = total;
+
+            // Subscale Cards & Balance SVG
+            document.getElementById('obs-score-num').textContent = obs;
+            document.getElementById('comp-score-num').textContent = comp;
+            document.getElementById('results-balance-svg-container').innerHTML = buildResultsBalanceSVG(obs, comp);
+
+            // 10-Item SVG Bar Chart
+            document.getElementById('items-svg-chart-container').innerHTML = buildItemsSVGChart();
+
+            // Official Y-BOCS Table
+            document.getElementById('official-correction-tbody').innerHTML = SEVERITY_LEVELS.map(l => {
+                const isMatch = l.label === sev.label;
+                return `
+                    <tr class="${isMatch ? l.rowClass : 'bg-white text-slate-600'}">
+                        <td class="p-2.5 border border-slate-200 text-center font-extrabold">${l.rangeLabel}</td>
+                        <td class="p-2.5 border border-slate-200 text-center font-extrabold">${l.label}${isMatch ? ' ✓' : ''}</td>
+                        <td class="p-2.5 border border-slate-200 text-xs leading-relaxed">${l.desc}</td>
+                    </tr>
+                `;
+            }).join('');
+
+            // Smart Auto Clinical Notes
+            const textarea = document.getElementById('final-notes-textarea');
+            if (!state.manualFinalNotes || !textarea.value.trim()) {
+                textarea.value = generateClinicalNotes(info, obs, comp, total, sev);
+            }
+            textarea.oninput = () => { state.manualFinalNotes = true; };
+        }
+
+        // 12. Smart Automatic Clinical Notes & Recommendations Engine
+        function generateClinicalNotes(info, obs, comp, total, sev) {
+            const s = (id) => Number(state.scores[id]) || 0;
+            const lines = [];
+
+            lines.push(`ملخص التقييم الإكلينيكي (Y-BOCS):`);
+            lines.push(`بتطبيق مقياس ييل - براون للوسواس القهري على الحالة (${info.name}) بتاريخ (${info.date})، بلغ مجموع الدرجات الكلي (${total} من 40)، بواقع (${obs} من 20) في قسم الأفكار الوسواسية و(${comp} من 20) في قسم الأفعال القهرية، وتقع النتيجة ضمن فئة الشدة: [${sev.label}].`);
+            lines.push('');
+
+            // Special Clinical Rule Check: Pure Obsessions or Pure Compulsions
+            if ((obs > 0 && comp === 0) || (comp > 0 && obs === 0)) {
+                const pureType = obs > 0 ? 'أفكار وسواسية فقط دون أفعال قهرية ظاهرة' : 'أفعال قهرية فقط دون أفكار وسواسية واضحة';
+                lines.push(`تنبيه إكلينيكي هام:`);
+                lines.push(`• لوحظ وجود ${pureType}. وفقاً لمعايير تصحيح مقياس ييل - براون، فإن اقتصار الأعراض على أحد القسمين فقط يجعل الشدة الإكلينيكية الفعلية أعلى من الدرجة الكلية الظاهرية (فمثلاً إحراز 8–15 نقطة في قسم واحد فقط يعادل شدة متوسطة فعلياً).`);
+                lines.push('');
+            }
+
+            // Highlight Highest-Scoring Dimensions
+            const highItems = YBOCS_ITEMS.filter(i => s(i.id) >= 3);
+            if (highItems.length > 0) {
+                lines.push(`الأبعاد الأكثر ارتفاعاً (درجة 3 – 4):`);
+                lines.push(`• ${highItems.map(i => `${i.shortTitle} (${s(i.id)}/4)`).join('، ')}.`);
+                lines.push('');
+            }
+
+            // Tailored CBT / ERP Recommendations
+            lines.push(`التوصيات الإكلينيكية والعلاجية:`);
+            let n = 1;
+
+            if (total <= 7 && obs > 0 && comp > 0) {
+                lines.push(`${n++}. الأعراض في المستوى الخفيف جداً؛ يُنصح بالتثقيف النفسي حول طبيعة الأفكار التسلطية وتطبيق استراتيجيات الاسترخاء والمتابعة عند الحاجة.`);
+            } else {
+                if (total >= 16) {
+                    lines.push(`${n++}. العلاج المعرفي السلوكي (CBT) والتعرض ومنع الاستجابة (ERP): يُعد العلاج بالتعرض ومنع الاستجابة الخيار العلاجي الأول لخفض شدة الوساوس والأفعال القهرية، وذلك ببناء هرم تدريجي للمثيرات مع الامتناع التدريجي عن الطقوس القهرية.`);
+                } else {
+                    lines.push(`${n++}. التدخل المعرفي السلوكي المبكر: يُنصح بجلسات إرشاد معرفي سلوكي (CBT) لمنع تفاقم الأعراض وتقليل تعارضها مع الحياة اليومية.`);
+                }
+
+                if (s(1) >= 3 || s(6) >= 3) {
+                    lines.push(`${n++}. إدارة الوقت وتقنين الطقوس: العمل على جدولة فترات محددة وتقليص الوقت المستغرق يومياً في الوساوس أو الأفعال القهرية تدريجياً باستخدام تقنية تأجيل الاستجابة.`);
+                }
+
+                if (s(2) >= 3 || s(7) >= 3) {
+                    lines.push(`${n++}. التأهيل الوظيفي والاجتماعي: وضع خطة تدريجية للعودة إلى الأنشطة العملية والاجتماعية التي تأثرت بالأعراض وتقليل سلوكيات التجنب.`);
+                }
+
+                if (s(3) >= 3 || s(8) >= 3) {
+                    lines.push(`${n++}. مهارات تحمل القلق والتنظيم الانفعالي: تدريب الحالة على تقنيات التنفس العميق واليقظة الذهنية (Mindfulness) لرفع القدرة على تحمل التوتر دون اللجوء إلى الطقوس التهدئة الفورية.`);
+                }
+
+                if (s(4) >= 3 || s(5) >= 3 || s(9) >= 3 || s(10) >= 3) {
+                    lines.push(`${n++}. تعزيز المقاومة والسيطرة: التدريب على إعادة التقييم المعرفي للأفكار التسلطية وفصل الفكرة عن الفعل، وتكثيف التمارين اليومية لصرف الانتباه واستعادة الشعور بالسيطرة.`);
+                }
+
+                if (total >= 24) {
+                    lines.push(`${n++}. التقييم الطبي النفسي التكميلي: نظراً لوقوع الأعراض في المستوى (${sev.label})، يُوصى بالتنسيق مع طبيب نفسي مختص لتقييم مدى الحاجة إلى خطة علاجية متكاملة (علاج نفسي متخصص + تقييم دوائي عند اللزوم).`);
+                }
+            }
+
+            lines.push('');
+            lines.push(`ملاحظة مهنية: يمثل هذا التقرير تقييماً كمياً مقنناً لشدة الأعراض خلال السبعة أيام الماضية، ويُستكمل التشخيص النهائي عبر المقابلة الإكلينيكية الشاملة.`);
+            return lines.join('\n');
+        }
+
+        function regenerateAutoNotes() {
+            const info = getCaseInfo();
+            const { obs, comp, total } = getSubscaleScores();
+            const sev = getSeverity(total);
+            state.manualFinalNotes = false;
+            document.getElementById('final-notes-textarea').value = generateClinicalNotes(info, obs, comp, total, sev);
+            showToast('تمت إعادة توليد الملاحظات والتوصيات التلقائية', 'success');
+        }
+
+        // 13. Dedicated Formal A4 Printable Report
+        function printFinalReport() {
+            const info = getCaseInfo();
+            const { obs, comp, total } = getSubscaleScores();
+            const sev = getSeverity(total);
+            const finalNotes = document.getElementById('final-notes-textarea').value;
+
+            document.getElementById('print-report').innerHTML = `
+                <!-- Official Clinical Report Header -->
+                <div style="display:flex; justify-content:space-between; align-items:center; border-bottom: 2px solid #0F172A; padding-bottom: 8px; margin-bottom: 10px;">
+                    <div>
+                        <div style="font-size: 15.5px; font-weight: 900; color: #0F172A;">تقرير تقييم مقياس ييل - براون للوسواس القهري (Y-BOCS)</div>
+                        <div style="font-size: 10px; font-weight: 700; color: #475569;">Yale-Brown Obsessive Compulsive Scale — Clinical Evaluation Report</div>
+                    </div>
+                    <div style="text-align:left; font-size: 9.5px; font-weight: 800; color: #0F766E;">
+                        مصمم التطبيق:<br><span dir="ltr">A-M-R -ELGAMAL</span>
+                    </div>
+                </div>
+
+                <!-- Patient Details Grid -->
+                <table style="margin-bottom: 10px; border: 1px solid #94A3B8; font-size: 10.5px;">
+                    <tr>
+                        <td style="background:#F1F5F9; font-weight:800; padding:5px 8px; border:1px solid #CBD5E1; width:14%;">اسم المريض</td>
+                        <td style="padding:5px 8px; border:1px solid #CBD5E1; font-weight:700; width:36%;">${escapeHtml(info.name)}</td>
+                        <td style="background:#F1F5F9; font-weight:800; padding:5px 8px; border:1px solid #CBD5E1; width:14%;">رقم الملف</td>
+                        <td style="padding:5px 8px; border:1px solid #CBD5E1; font-weight:700; width:36%;">${escapeHtml(info.fileNo)}</td>
+                    </tr>
+                    <tr>
+                        <td style="background:#F1F5F9; font-weight:800; padding:5px 8px; border:1px solid #CBD5E1;">التاريخ</td>
+                        <td style="padding:5px 8px; border:1px solid #CBD5E1; font-weight:700;">${escapeHtml(info.date)}</td>
+                        <td style="background:#F1F5F9; font-weight:800; padding:5px 8px; border:1px solid #CBD5E1;">الأخصائي / الفاحص</td>
+                        <td style="padding:5px 8px; border:1px solid #CBD5E1; font-weight:700;">${escapeHtml(info.examiner)}</td>
+                    </tr>
+                </table>
+
+                <!-- Summary Scores Box + Compact Conceptual SVG -->
+                <div class="print-avoid-break" style="display:flex; gap:10px; align-items:center; border: 1.5px solid #0F172A; border-radius: 6px; padding: 8px 12px; margin-bottom: 10px; background: #F8FAFC;">
+                    <div style="flex:1; display:grid; grid-template-columns: repeat(3, 1fr); gap:8px; text-align:center;">
+                        <div style="background:#EEF2FF; border:1px solid #C7D2FE; border-radius:6px; padding:6px;">
+                            <div style="font-size:9px; font-weight:700; color:#4338CA;">الأفكار الوسواسية</div>
+                            <div style="font-size:15px; font-weight:900; color:#312E81;">${obs} / 20</div>
+                        </div>
+                        <div style="background:#E0F2FE; border:1px solid #BAE6FD; border-radius:6px; padding:6px;">
+                            <div style="font-size:9px; font-weight:700; color:#0369A1;">الأفعال القهرية</div>
+                            <div style="font-size:15px; font-weight:900; color:#0C4A6E;">${comp} / 20</div>
+                        </div>
+                        <div style="background:#FFFFFF; border:1.5px solid ${sev.color}; border-radius:6px; padding:6px;">
+                            <div style="font-size:9px; font-weight:700; color:#475569;">المجموع الكلي (${sev.label})</div>
+                            <div style="font-size:16px; font-weight:900; color:${sev.color};">${total} / 40</div>
+                        </div>
+                    </div>
+                    <div style="width:170px; flex-shrink:0;">
+                        ${buildResultsBalanceSVG(obs, comp).replace('h-[124px]', 'h-[66px]')}
+                    </div>
+                </div>
+
+                <!-- 10-Item Breakdown Table -->
+                <div style="margin-bottom: 10px;">
+                    <div style="font-size: 11px; font-weight: 800; margin-bottom: 4px;">تفاصيل الإجابات والدرجات للبنود العشرة:</div>
+                    <table style="font-size: 9.5px;">
+                        <thead>
+                            <tr style="background:#F1F5F9;">
+                                <th style="padding:4px; border:1px solid #CBD5E1; width:5%;">م</th>
+                                <th style="padding:4px 6px; border:1px solid #CBD5E1; width:30%; text-align:right;">البند</th>
+                                <th style="padding:4px 6px; border:1px solid #CBD5E1; width:57%; text-align:right;">الإجابة المختارة</th>
+                                <th style="padding:4px; border:1px solid #CBD5E1; width:8%;">الدرجة</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${YBOCS_ITEMS.map(item => {
+                                const sc = Number(state.scores[item.id]) || 0;
+                                const ansText = item.options[sc] || '—';
+                                const col = item.section === 'obsessions' ? '#4F46E5' : '#0284C7';
+                                return `
+                                    <tr>
+                                        <td style="padding:3.5px; border:1px solid #CBD5E1; text-align:center; font-weight:800;">${item.id}</td>
+                                        <td style="padding:3.5px 6px; border:1px solid #CBD5E1; font-weight:700;">${item.shortTitle}</td>
+                                        <td style="padding:3.5px 6px; border:1px solid #CBD5E1; color:#334155;">${escapeHtml(ansText)}</td>
+                                        <td style="padding:3.5px; border:1px solid #CBD5E1; text-align:center; font-weight:900; color:${col};">${sc}</td>
+                                    </tr>
+                                `;
+                            }).join('')}
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Official Y-BOCS Severity Scale Table -->
+                <div class="print-avoid-break" style="margin-bottom: 10px;">
+                    <div style="font-size: 11px; font-weight: 800; margin-bottom: 4px;">جدول التصحيح الرسمي (Y-BOCS):</div>
+                    <table style="font-size: 9.5px;">
+                        <thead>
+                            <tr style="background:#F1F5F9;">
+                                <th style="padding:3.5px; border:1px solid #CBD5E1; width:14%;">المعدل</th>
+                                <th style="padding:3.5px; border:1px solid #CBD5E1; width:16%;">شدة الاضطراب</th>
+                                <th style="padding:3.5px 6px; border:1px solid #CBD5E1; text-align:right;">التفسير الإكلينيكي</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${SEVERITY_LEVELS.map(l => {
+                                const hit = l.label === sev.label;
+                                return `
+                                    <tr style="${hit ? `background:#F0FDFA; font-weight:800; color:#0F172A;` : 'color:#475569;'}">
+                                        <td style="padding:3px; border:1px solid #CBD5E1; text-align:center;">${l.rangeLabel}</td>
+                                        <td style="padding:3px; border:1px solid #CBD5E1; text-align:center; ${hit ? `color:${l.color};` : ''}">${l.label}${hit ? ' ✓' : ''}</td>
+                                        <td style="padding:3px 6px; border:1px solid #CBD5E1;">${l.desc}</td>
+                                    </tr>
+                                `;
+                            }).join('')}
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Final Clinical Notes & Recommendations -->
+                <div class="print-avoid-break" style="border: 1px solid #94A3B8; border-radius: 6px; padding: 8px 10px; margin-bottom: 14px;">
+                    <div style="font-size: 11px; font-weight: 900; border-bottom: 1px solid #E2E8F0; padding-bottom: 4px; margin-bottom: 5px;">الملاحظات والتوصيات الإكلينيكية:</div>
+                    <div style="white-space: pre-wrap; font-size: 10px; line-height: 1.55; color: #1E293B; font-weight: 500;">${escapeHtml(finalNotes)}</div>
+                </div>
+
+                <!-- Signature & Stamp Section -->
+                <div class="print-avoid-break" style="display:flex; justify-content:space-between; margin-top: 16px; padding-top: 8px; border-top: 1px dashed #94A3B8; font-size: 10px;">
+                    <div style="width:36%; text-align:center;">
+                        <div style="font-weight:800; margin-bottom: 18px;">توقيع الأخصائي / الفاحص</div>
+                        <div style="border-top: 1px solid #64748B; padding-top: 3px; color:#475569;">${escapeHtml(info.examiner)}</div>
+                    </div>
+                    <div style="width:28%; text-align:center;">
+                        <div style="font-weight:800; margin-bottom: 18px;">الختم</div>
+                        <div style="border-top: 1px solid #64748B; padding-top: 3px; color:#475569;">&nbsp;</div>
+                    </div>
+                    <div style="width:26%; text-align:center;">
+                        <div style="font-weight:800; margin-bottom: 18px;">التاريخ</div>
+                        <div style="border-top: 1px solid #64748B; padding-top: 3px; color:#475569;">${escapeHtml(info.date)}</div>
+                    </div>
+                </div>
+
+                <!-- Footer Credit -->
+                <div style="margin-top: 12px; text-align:center; font-size: 9px; color: #64748B; border-top: 1px solid #E2E8F0; padding-top: 4px;">
+                    مصمم التطبيق: <strong dir="ltr" style="color:#0F172A;">A-M-R -ELGAMAL</strong>
+                </div>
+            `;
+
+            window.print();
+        }
+
+        // 14. Saved Cases (localStorage)
+        function getSavedCases() {
+            try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]'); }
+            catch { return []; }
+        }
+
+        function updateSavedCount() {
+            document.getElementById('saved-count-badge').textContent = getSavedCases().length;
+        }
+
+        function saveCurrentCase() {
+            const info = getCaseInfo();
+            const { obs, comp, total } = getSubscaleScores();
+            const sev = getSeverity(total);
+            const list = getSavedCases();
+
+            list.unshift({
+                id: Date.now(),
+                info,
+                scores: { ...state.scores },
+                finalNotes: document.getElementById('final-notes-textarea').value,
+                obs, comp, total,
+                severity: sev.label
+            });
+
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+            updateSavedCount();
+            showToast(`تم حفظ حالة "${info.name}" بنجاح`, 'success');
+        }
+
+        function openSavedDrawer() {
+            renderSavedList();
+            document.getElementById('saved-drawer-backdrop').classList.remove('hidden');
+        }
+
+        function closeSavedDrawer() {
+            document.getElementById('saved-drawer-backdrop').classList.add('hidden');
+        }
+
+        function renderSavedList() {
+            const container = document.getElementById('saved-cases-list');
+            const cases = getSavedCases();
+
+            if (!cases.length) {
+                container.innerHTML = `<div class="text-center py-12 text-slate-400 text-sm font-bold">لا توجد حالات محفوظة حالياً</div>`;
+                return;
+            }
+
+            container.innerHTML = cases.map(c => `
+                <div class="p-3.5 rounded-xl border border-slate-200 bg-slate-50/70 space-y-2.5">
+                    <div class="flex items-start justify-between gap-2">
+                        <div>
+                            <div class="font-extrabold text-sm text-slate-900">${escapeHtml(c.info.name)}</div>
+                            <div class="text-xs text-slate-500 mt-0.5">${escapeHtml(c.info.date)} • المجموع: <strong class="text-slate-800">${c.total}/40</strong></div>
+                        </div>
+                        <span class="px-2 py-0.5 rounded-lg text-[11px] font-extrabold bg-white border border-slate-200 text-slate-700">${escapeHtml(c.severity)}</span>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <button type="button" onclick="loadSavedCase(${c.id})" class="flex-1 py-1.5 rounded-lg bg-clinical-700 hover:bg-teal-800 text-white text-xs font-bold transition-colors">استرجاع</button>
+                        <button type="button" onclick="deleteSavedCase(${c.id})" class="px-3 py-1.5 rounded-lg bg-white hover:bg-rose-50 text-rose-600 border border-slate-200 text-xs font-bold transition-colors">حذف</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function loadSavedCase(id) {
+            const rec = getSavedCases().find(c => c.id === id);
+            if (!rec) return;
+
+            document.getElementById('patient-name').value = rec.info.name === 'غير محدد' ? '' : rec.info.name;
+            document.getElementById('file-number').value = rec.info.fileNo === 'غير محدد' ? '' : rec.info.fileNo;
+            document.getElementById('eval-date').value = rec.info.date;
+            document.getElementById('examiner-name').value = rec.info.examiner === 'غير محدد' ? '' : rec.info.examiner;
+
+            state.scores = { ...rec.scores };
+            document.getElementById('final-notes-textarea').value = rec.finalNotes || '';
+            state.manualFinalNotes = Boolean(rec.finalNotes);
+
+            closeSavedDrawer();
+            showToast(`تم استرجاع حالة "${rec.info.name}"`, 'success');
+            goToStep(3);
+        }
+
+        function deleteSavedCase(id) {
+            const updated = getSavedCases().filter(c => c.id !== id);
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(updated));
+            updateSavedCount();
+            renderSavedList();
+            showToast('تم حذف الحالة', 'info');
+        }
+
+        // 15. Demo Case & Reset
+        function fillDemoCase() {
+            document.getElementById('patient-name').value = 'سارة أحمد منصور';
+            document.getElementById('file-number').value = 'YB-2026-089';
+            document.getElementById('eval-date').value = new Date().toISOString().split('T')[0];
+            document.getElementById('examiner-name').value = 'أ. عمرو الجمل';
+
+            state.scores = {
+                1: 2, 2: 2, 3: 3, 4: 2, 5: 2, // Obsessions = 11
+                6: 2, 7: 1, 8: 2, 9: 2, 10: 2 // Compulsions = 9 (Total = 20 -> متوسط)
+            };
+            state.manualFinalNotes = false;
+
+            showToast('تمت التعبئة التجريبية بنجاح', 'success');
+            goToStep(3);
+        }
+
+        function startNewCase() {
+            document.getElementById('patient-name').value = '';
+            document.getElementById('file-number').value = '';
+            document.getElementById('eval-date').value = new Date().toISOString().split('T')[0];
+            document.getElementById('examiner-name').value = '';
+            state.scores = {};
+            state.currentQIndex = 0;
+            state.manualFinalNotes = false;
+            showToast('تم بدء تقييم جديد', 'info');
+            goToStep(1);
+        }
+
+        // Helper
+        function escapeHtml(str) {
+            return String(str || '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
+        }
+    </script>
+</body>
+</html>
